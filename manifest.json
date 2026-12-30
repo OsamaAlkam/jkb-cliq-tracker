@@ -1,0 +1,10 @@
+{
+  "name": "JKB CliQ Tracker",
+  "short_name": "CliQ Tracker",
+  "description": "Record Jordan Kuwait Bank (JKB) CliQ SMS transfers and export to Excel.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f2f4f8",
+  "theme_color": "#0b2545",
+  "orientation": "portrait"
+}

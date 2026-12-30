@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CliQ Tracker" />
+  <meta name="theme-color" content="#0b2545" />
+  <title>JKB CliQ Transfer Tracker</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- SheetJS for real .xlsx Excel export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
+  <script src="parser.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-badge">JKB</div>
+          <div>
+            <h1>CliQ Tracker</h1>
+            <p class="subtitle">SMS to Excel Recorder</p>
+          </div>
+        </div>
+        <button id="headerExportBtn" class="btn-export-sm" type="button" title="Export to Excel">
+          <span>Export .xlsx</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- TAB 1: RECORD / PARSE SMS -->
+      <section id="tab-record" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <h2>Paste JKB CliQ SMS</h2>
+            <div class="sample-pills">
+              <button type="button" class="pill-btn" data-sample="en-out">Sample Out (EN)</button>
+              <button type="button" class="pill-btn" data-sample="en-in">Sample In (EN)</button>
+              <button type="button" class="pill-btn" data-sample="ar-in">Sample (AR)</button>
+            </div>
+          </div>
+
+          <textarea
+            id="smsInput"
+            rows="4"
+            placeholder="Paste your Jordan Kuwait Bank (JKB) CliQ SMS here (English or Arabic)..."
+            dir="auto"
+          ></textarea>
+
+          <div class="sms-actions">
+            <button id="pasteBtn" type="button" class="btn btn-secondary">Paste from Clipboard</button>
+            <button id="parseBtn" type="button" class="btn btn-primary">Parse SMS</button>
+          </div>
+          <p id="parseStatus" class="status-msg" aria-live="polite"></p>
+        </div>
+
+        <form id="transferForm" class="card">
+          <div class="card-header">
+            <h2 id="formTitle">Transfer Details</h2>
+            <button id="clearFormBtn" type="button" class="link-btn">Clear</button>
+          </div>
+
+          <input type="hidden" id="editId" value="" />
+
+          <div class="segmented-control" role="radiogroup" aria-label="Transfer Direction">
+            <label class="seg-option">
+              <input type="radio" name="direction" value="Outgoing" checked />
+              <span>Outgoing (Sent)</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="direction" value="Incoming" />
+              <span>Incoming (Received)</span>
+            </label>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-2">
+              <label for="amount">Amount *</label>
+              <input id="amount" type="number" step="0.001" min="0" placeholder="0.000" required inputmode="decimal" />
+            </div>
+            <div class="form-group flex-1">
+              <label for="currency">Currency</label>
+              <select id="currency">
+                <option value="JOD" selected>JOD</option>
+                <option value="USD">USD</option>
+                <option value="EUR">EUR</option>
+                <option value="SAR">SAR</option>
+                <option value="AED">AED</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="counterparty">Sender / Recipient Name or Alias *</label>
+            <input id="counterparty" type="text" placeholder="e.g. Ahmad Al-Mansour or AHMAD99" required dir="auto" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="date">Date *</label>
+              <input id="date" type="date" required />
+            </div>
+            <div class="form-group">
+              <label for="time">Time</label>
+              <input id="time" type="time" />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reference">Reference #</label>
+              <input id="reference" type="text" placeholder="e.g. CLIQ2026123001" />
+            </div>
+            <div class="form-group">
+              <label for="balance">Balance After</label>
+              <input id="balance" type="number" step="0.001" placeholder="Optional" inputmode="decimal" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="notes">Notes / Purpose</label>
+            <input id="notes" type="text" placeholder="e.g. Rent, Dinner split, Invoice #42" dir="auto" />
+          </div>
+
+          <button type="submit" id="saveBtn" class="btn btn-primary btn-full">Save Transfer</button>
+        </form>
+      </section>
+
+      <!-- TAB 2: TRANSFERS LIST & EXCEL EXPORT -->
+      <section id="tab-history" class="tab-panel">
+        <div class="summary-grid">
+          <div class="summary-card in">
+            <span class="summary-label">Total Incoming</span>
+            <strong id="totalIn">0.000 JOD</strong>
+          </div>
+          <div class="summary-card out">
+            <span class="summary-label">Total Outgoing</span>
+            <strong id="totalOut">0.000 JOD</strong>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="export-bar">
+            <div>
+              <h2 id="recordCountTitle">Recorded Transfers (0)</h2>
+              <p class="muted">Saved locally on your iPhone</p>
+            </div>
+            <div class="export-actions">
+              <button id="exportXlsxBtn" type="button" class="btn btn-primary">Download Excel (.xlsx)</button>
+              <button id="exportCsvBtn" type="button" class="btn btn-secondary">CSV</button>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input id="searchInput" type="search" placeholder="Search name, ref, notes..." />
+            <select id="directionFilter" aria-label="Filter by direction">
+              <option value="ALL">All</option>
+              <option value="Incoming">Incoming</option>
+              <option value="Outgoing">Outgoing</option>
+            </select>
+          </div>
+
+          <div id="transferList" class="transfer-list"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: IPHONE SETUP & SHORTCUTS -->
+      <section id="tab-setup" class="tab-panel">
+        <div class="card">
+          <h2>Add to iPhone Home Screen</h2>
+          <ol class="guide-list">
+            <li>Open this web app in <strong>Safari</strong> on your iPhone.</li>
+            <li>Tap the <strong>Share</strong> button at the bottom of the screen.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Launch it anytime like a native iOS app.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h2>Auto-Record JKB SMS with iPhone Shortcuts</h2>
+          <p class="muted">
+            iOS does not allow websites to read SMS directly, so use Apple <strong>Shortcuts</strong> to automatically parse and save every JKB CliQ SMS as soon as it arrives:
+          </p>
+          <ol class="guide-list">
+            <li>Open the <strong>Shortcuts</strong> app on iPhone &rarr; tap <strong>Automation</strong> &rarr; <strong>+</strong>.</li>
+            <li>Choose <strong>Message</strong> &rarr; set <em>Sender</em> to <strong>JKB</strong> (or <em>Message Contains</em>: <strong>CliQ</strong>), select <strong>Run Immediately</strong>, and tap <strong>Next</strong>.</li>
+            <li>Tap <strong>New Blank Automation</strong> &rarr; add action <strong>URL Encode</strong> (Input: <em>Shortcut Input</em>).</li>
+            <li>Add action <strong>Open URLs</strong> with:
+              <code id="shortcutUrlPreview" class="code-block"></code>
+            </li>
+          </ol>
+          <button id="copyShortcutUrlBtn" type="button" class="btn btn-secondary btn-full">Copy Auto-Record URL Template</button>
+        </div>
+
+        <div class="card danger-card">
+          <h2>Data Management</h2>
+          <p class="muted">All transfers are stored privately in your browser's local storage. Export to Excel regularly as a backup.</p>
+          <button id="clearAllBtn" type="button" class="btn btn-danger btn-full">Clear All Saved Transfers</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom iOS Tab Bar -->
+    <nav class="tab-bar" aria-label="Main Navigation">
+      <button type="button" class="tab-item active" data-tab="tab-record">
+        <span class="tab-icon">+</span>
+        <span>Record</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="tab-history">
+        <span class="tab-icon">&#9776;</span>
+        <span>Transfers</span>
+      </button>
+      <button type="button" class="tab-item" data-tab="tab-setup">
+        <span class="tab-icon">&#9881;</span>
+        <span>iPhone Setup</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
