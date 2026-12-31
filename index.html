@@ -186,17 +186,19 @@
         <div class="card">
           <h2>Auto-Record JKB SMS with iPhone Shortcuts</h2>
           <p class="muted">
-            iOS does not allow websites to read SMS directly, so use Apple <strong>Shortcuts</strong> to automatically parse and save every JKB CliQ SMS as soon as it arrives:
+            Install our pre-built iPhone Shortcut, then attach it to a Message Automation so every JKB CliQ SMS is automatically saved:
           </p>
+          <a href="./JKB_CliQ_AutoRecord.shortcut" download class="btn btn-primary btn-full" style="display:block;text-align:center;text-decoration:none;margin:12px 0;">
+            Download iPhone Shortcut (.shortcut)
+          </a>
           <ol class="guide-list">
-            <li>Open the <strong>Shortcuts</strong> app on iPhone &rarr; tap <strong>Automation</strong> &rarr; <strong>+</strong>.</li>
-            <li>Choose <strong>Message</strong> &rarr; set <em>Sender</em> to <strong>JKB</strong> (or <em>Message Contains</em>: <strong>CliQ</strong>), select <strong>Run Immediately</strong>, and tap <strong>Next</strong>.</li>
-            <li>Tap <strong>New Blank Automation</strong> &rarr; add action <strong>URL Encode</strong> (Input: <em>Shortcut Input</em>).</li>
-            <li>Add action <strong>Open URLs</strong> with:
-              <code id="shortcutUrlPreview" class="code-block"></code>
-            </li>
+            <li>Tap <strong>Download iPhone Shortcut</strong> above &rarr; open it and tap <strong>Add Shortcut</strong>.</li>
+            <li>Open the <strong>Shortcuts</strong> app &rarr; tap <strong>Automation</strong> &rarr; <strong>+</strong> &rarr; <strong>Message</strong>.</li>
+            <li>Set <em>Message Contains</em> to <strong>CliQ</strong>, choose <strong>Run Immediately</strong>, and tap <strong>Next</strong>.</li>
+            <li>Tap <strong>New Blank Automation</strong> &rarr; add action <strong>Run Shortcut</strong> &rarr; select <strong>JKB_CliQ_AutoRecord</strong> with Input: <strong>Shortcut Input</strong>.</li>
           </ol>
-          <button id="copyShortcutUrlBtn" type="button" class="btn btn-secondary btn-full">Copy Auto-Record URL Template</button>
+          <code id="shortcutUrlPreview" class="code-block"></code>
+          <button id="copyShortcutUrlBtn" type="button" class="btn btn-secondary btn-full" style="margin-top:8px;">Copy Auto-Record URL Template</button>
         </div>
 
         <div class="card danger-card">
