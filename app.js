@@ -431,7 +431,16 @@
 
     if (incomingSms) {
       smsInput.value = incomingSms;
+      const isTransferSms = /\b(credited|debited)\b|(تم\s*(ايداع|إيداع|خصم|تحويل))/i.test(incomingSms);
       const result = window.JKBParser.parseJKBSms(incomingSms);
+
+      if (autoSave && !isTransferSms) {
+        smsInput.value = "";
+        switchTab("tab-history");
+        showToast("Ignored non-transfer JKB SMS (no credited/debited)");
+        window.history.replaceState({}, document.title, window.location.pathname);
+        return;
+      }
 
       if (autoSave && result.ok && result.amount) {
         const now = new Date();
